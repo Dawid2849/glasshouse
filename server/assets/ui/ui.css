@@ -1927,9 +1927,36 @@ button.ps-area:is(:hover,:focus-visible) .ps-st::after{border-color:var(--w100)}
 .abc-warn{margin-top:16px}
 .abc-table{margin-top:14px}
 .abc-table .prot-status{max-width:100%}
-.abc-list-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.abc-list-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.abc-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.abc-form input[type="url"],.abc-form input[type="text"]{flex:1 1 200px;min-height:44px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--edge);background:var(--w06);color:var(--w90);font:inherit;font-size:14px}
+.abc-form input[type="url"]:focus-visible,.abc-form input[type="text"]:focus-visible{border-color:var(--w80);outline:none}
+.abc-form #abc-name-input{flex:0 1 180px}
+.abc-form .pill{min-height:44px;padding:0 16px}
+.abc-hint{margin-top:6px}
+.abc-msg{margin-top:8px;font-size:14px;color:var(--w80)}
+.abc-msg:empty{display:none}
+.abc-src-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.abc-empty{padding:4px 0}
+.abc-src-item{border:1px solid var(--w12);border-radius:var(--r-md);padding:12px 14px;background:rgba(var(--fg),.035)}
+.abc-src-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.abc-src-info{flex:1 1 220px;min-width:0}
+.abc-src-url{font-size:14px;color:var(--w70);overflow-wrap:anywhere;margin-top:2px}
+.abc-src-meta{margin-top:4px}
+.abc-src-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.abc-wl-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.abc-wl-list:empty{display:none}
+.abc-wl-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;border-radius:999px;border:1px solid var(--w25);background:var(--w06);color:var(--w90);font-size:14px;min-height:32px}
+.abc-wl-del{appearance:none;border:0;background:transparent;color:var(--w80);font-size:18px;line-height:1;min-width:28px;min-height:28px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.abc-wl-del:hover:not(:disabled){background:var(--w12);color:var(--w90)}
+.abc-wl-del:focus-visible{outline:2px solid var(--w80);outline-offset:1px}
+#abc-limit-warn{margin-top:14px}
 #abc-detail{margin:12px 0 18px}
 #abc-detail:empty{display:none}
+@media(max-width:600px){
+  .abc-form input[type="url"],.abc-form input[type="text"],.abc-form #abc-name-input{flex:1 1 100%}
+  .abc-src-acts{width:100%;justify-content:flex-start}
+}
 /* Refusals look like the page's own error banner (#offline). */
 .cfg-save{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;max-width:840px}
 .cfg-save button{min-height:48px;padding:0 30px}

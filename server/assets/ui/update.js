@@ -213,6 +213,22 @@ function renderUpdate(d) {
     q('port-save').disabled = !d.writable;
     if (document.activeElement !== portInput && !portInput.dataset.dirty) portInput.value = d.daemon.port;
   }
+  const abMaxSel = q('srv-abmax');
+  if (abMaxSel && typeof d.adblockMaxNames === 'number') {
+    const presets = [10000, 50000, 100000, 150000];
+    const mbFor = n => n <= 10000 ? 1 : n <= 50000 ? 5 : n <= 100000 ? 8 : 10;
+    const opts = presets.includes(d.adblockMaxNames) ? presets : presets.concat(d.adblockMaxNames).sort((a, b) => a - b);
+    const abHtml = opts.map(n => {
+      const vars = { n: n.toLocaleString(), mb: String(mbFor(n)) };
+      const label = n === 50000
+        ? t('server.adblock.limitDefault', '{n} domains ({mb} MB, default)', vars)
+        : t('server.adblock.limitOption', '{n} domains ({mb} MB)', vars);
+      return `<option value="${n}">${esc(label)}</option>`;
+    }).join('');
+    if (abMaxSel.innerHTML !== abHtml) abMaxSel.innerHTML = abHtml;
+    abMaxSel.value = String(d.adblockMaxNames);
+    abMaxSel.disabled = !d.writable;
+  }
   if (d.backupDaily) renderBackupDaily(d.backupDaily, d.writable);
 
   const hlRow = q('exp-homelayout-row');
@@ -671,6 +687,14 @@ async function setAutoInstallDelay(value) {
   sel.disabled = true;
   const r = await sendCommand('updateAutoInstallDelay', Number(value));
   if (r && r.ok) renderUpdate(r); else loadUpdate();
+}
+
+async function setAdBlockMaxNames(value) {
+  const sel = q('srv-abmax');
+  sel.disabled = true;
+  const r = await sendCommand('setAdBlockMaxNames', Number(value));
+  if (r && r.ok) renderUpdate(r); else loadUpdate();
+  if (typeof loadPrivacy === 'function') loadPrivacy();
 }
 
 // ---- update pop-up ----

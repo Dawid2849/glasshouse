@@ -52,7 +52,7 @@ Forgotten the password? Switch it off on the TV, in the Glasshouse app under **S
     | :--- | :--- |
     | Sound, device and HDMI settings | Picture and game settings, which suit one panel |
     | Power settings and the 12-hour clock | On and Off Timers, OLED care |
-    | Ad blocking, your hosts list and privacy choices that are off | Privacy choices that are on. Agree to those on the TV. |
+    | Ad blocking, your blocklists (local file, online URLs, schedule, allowed domains) and privacy choices that are off | Privacy choices that are on. Agree to those on the TV. |
     | Remote keys and Quick Access | Hidden system apps, and blocking TV updates |
     | Screen saver and its power off time, and Notification sound | Hue Sync's settings |
     | Glasshouse Home's layout and the [Timeshift](iptv/watching.md#pause-live-tv) setting | The selected launcher, wallpapers, and IPTV playlists |
@@ -96,6 +96,10 @@ Shown only while **Install updates automatically** is on.
 The last two still need your router to answer DNS for `lgtvonline.lge.com`. Some TVs, such as a C2 on webOS 9.2.2, normally only check DNS without sending a web request, so the dashboard notes this and keeps simulation standing by.
 
 * **DNS servers:** choose **Automatic** (your router's DNS servers) or **Custom** (up to three IPv4 or IPv6 addresses, with quick-fill buttons for Cloudflare, Quad9 and Google) for the whole TV. Per-app DNS on the [Apps tab](apps.md) still overrides this for individual apps.
+
+### Ad blocker
+
+* **Custom blocklist limit:** maximum combined domains kept from custom hosts files and online blocklists (10,000, 50,000 by default, 100,000, or 150,000). Higher limits use more memory and can slow name lookups on older TVs.
 
 ### Touchpad
 

@@ -1587,6 +1587,22 @@ function createMockRes(cb) {
   assert.strictEqual(post(on, { clear: true }, { origin: 'http://evil.example' }).statusCode, 403);
   assert.strictEqual(post(on, 'not json').statusCode, 400);
   assert.strictEqual(seen.length, 1, 'refused requests reach nothing');
+  // Dynamic body limit returns 413 when oversized.
+  routes.init({
+    config: on,
+    privacy: {
+      adBlockMaxBytes: function () { return 1024; },
+      setCustomHosts: function (o, cb) { seen.push(o); cb({ ok: true }); }
+    }
+  });
+  var overReq = createMockReq({ url: '/api/adblock/custom', method: 'POST', remoteAddress: '127.0.0.1',
+    headers: { 'content-type': 'application/json', host: '127.0.0.1:8080' } });
+  var overOut = null;
+  routes.handleRequest(overReq, createMockRes(function (r) { overOut = r; }));
+  overReq.emit('data', new Array(1024 * 300).join('x'));
+  overReq.emit('end');
+  assert.strictEqual(overOut.statusCode, 413);
+  assert.strictEqual(seen.length, 1, 'oversized body never reaches privacy.js');
 })();
 
 // /api/oledcare says whether the TV has an OLED panel, so the TV app drops its

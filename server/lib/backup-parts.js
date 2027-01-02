@@ -12,6 +12,7 @@
  * Strict ES5: runs on node 0.12.
  */
 
+var adblockLists = require('./adblock-lists');
 /** @type {function(string, Object, function(any): void): void} */
 var luna = null;
 /** @type {function(string, any, function(any): void): void} */
@@ -205,18 +206,18 @@ var PARTS = [
     write: function (v, cb) { control('setAdBlock', v, cb); }
   },
   {
-    // The owner's own list of hosts to block, or null for none.
+    // The owner's own blocklists (local hosts file, online URLs, whitelist).
     id: 'adBlockList',
     valid: function (v) {
-      return v === null || (isObject(v) && (v.mode === 'add' || v.mode === 'replace') && Array.isArray(v.names) &&
-        v.names.length > 0 && v.names.every(function (n) { return typeof n === 'string' && n.length <= 253; }) &&
-        isBool(v.enabled));
+      return adblockLists.isValidBackup(v);
     },
     read: function (cb) {
+      if (privacy.customBackup) return cb(privacy.customBackup());
       var c = privacy.customHosts();
       cb(c ? { mode: c.mode, names: c.names, enabled: c.enabled } : null);
     },
     write: function (v, cb) {
+      if (privacy.restoreCustomBackup) return privacy.restoreCustomBackup(v, cb);
       if (!v) return privacy.setCustomHosts({ clear: true }, cb);
       privacy.setCustomHosts({ mode: v.mode, text: v.names.join('\n') }, function (r) {
         if (!r || !r.ok || v.enabled) return cb(r);
@@ -638,7 +639,7 @@ var NOT_CARRIED = {
   setDeviceName: 'tvName',
   // config.json's, in backup.js's GLASSHOUSE.
   // The adBlock part's control under its other names.
-  adblock: 'carried', toggleAdBlock: 'carried',
+  adblock: 'carried', toggleAdBlock: 'carried', setAdBlockMaxNames: 'carried',
   updateAutoCheck: 'carried', updateAskOnTv: 'carried', updateAutoInstall: 'carried', updateAutoInstallDelay: 'carried', closeInputBanner: 'carried', hideInputBanner: 'carried', closeInputApps: 'carried', setPrometheusEnabled: 'carried', setNtpServer: 'carried', setNtpEnabled: 'carried',
   setHistoryEnabled: 'carried', setBackupDaily: 'carried', setPageBrowser: 'carried',
   // One of lgsettings.js's rows: carried by its section.

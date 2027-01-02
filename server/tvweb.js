@@ -468,7 +468,10 @@ var CONFIG = {
   },
 
   // Screenshot retention target in MiB; the newest capture is always kept.
-  screenshots: { enabled: false, maxMiB: 32 }
+  screenshots: { enabled: false, maxMiB: 32 },
+
+  // Custom ad blocklist limit (10000, 50000, 100000, or 150000 domains).
+  adblock: { maxNames: 50000 }
 };
 
 /* Scanned before loadConfig so --config can point at an alternative file:
@@ -777,7 +780,17 @@ audioCapabilities.init({ luna: luna, lunaCached: lunaCached, clearLunaCache: cle
 btAudio.init({ luna: luna, clearLunaCache: clearLunaCache });
 game.init({ lunaCached: lunaCached, inputKey: telemetry.inputKey });
 appHosts.init({});
-privacy.init({ stateDir: __dirname, luna: luna, lunaCached: lunaCached, config: CONFIG, lgSettings: lgSettings, services: servicesModule, appHosts: CLI_MODE ? null : appHosts });
+privacy.init({
+  stateDir: __dirname,
+  luna: luna,
+  lunaCached: lunaCached,
+  config: CONFIG,
+  lgSettings: lgSettings,
+  services: servicesModule,
+  appHosts: CLI_MODE ? null : appHosts,
+  writeSettings: routes.writeSettings,
+  fetchFile: function (url, file, maxBytes, cb) { return fetchLib.fetchLimited(url, file, maxBytes, cb); }
+});
 oled.init({ luna: luna, lunaFirst: lunaTransport.callFirst, config: CONFIG });
 audioLevels.init({ webos: telemetry.detectWebosVersion() });
 screenColour.init({ luna: luna });
@@ -2102,6 +2115,7 @@ if (!CLI_MODE && !webEnabled && !mqttEnabled) {
 }
 
 privacy.checkBootAdBlock(CLI_MODE);
+if (!CLI_MODE) privacy.startListUpdates();
 if (!CLI_MODE) localConnectivity.start(luna);
 if (!CLI_MODE) {
   // Put back the table where another tool took it off (#1716), and keep LG's
@@ -2687,6 +2701,7 @@ if (!CLI_MODE) {
       preload.resend();
       lgSettings.reapply();
       privacy.reapplyHeld();
+      privacy.checkListUpdates();
     }
   });
   // The input bar is preloaded while a remote key opens it and the TV is on.

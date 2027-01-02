@@ -29,6 +29,8 @@ a redacted diagnostics download when the memory sample fails.
 
 `test-error-box.js` checks the box every dashboard error is shown in, and that no dashboard file writes an error as plain text.
 
+`test-adblock-lists.js` checks custom ad blocklists: hosts, plain domain and Adblock rule parsing (skipping cosmetic rules before `#`, paths, wildcards and redirects), URL validation, adding/toggling/renaming/refreshing/removing online lists (keeping cached names on failed refreshes and skipping table rewrites when unchanged), merging local and online lists, whitelist exemptions across custom and built-in lists, configurable limits, legacy v1 migration, refresh scheduling, and backup/restore metadata.
+
 `test-signin.js` checks the dashboard's password: nothing changes until one is set, then other devices sign in while the TV and the tokens carry on, five wrong tries a minute, browsers signed out by a change of password, and a damaged file leaving the dashboard shut until the TV switches the password off.
 
 `test-read-token-manage.js` checks generating and removing the read-only token: only with the main token, not from the TV or a browser signed in with the password, saved beside the other settings, shown once and in use without a restart. The dashboard check `visitServerTab` covers its row.

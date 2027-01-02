@@ -3477,25 +3477,15 @@
 
   <details class="pv-d" id="disc-adblock-custom">
   <summary><span data-t="pv.adblock.custom">Custom ad blocking</span> <span class="cur" id="abc-summary"></span></summary>
-  <div class="pv-sub" data-t="pv.adblock.custom.desc">Use your own hosts file to customise what the ad blocker blocks.
-    The TV keeps the list, so it is not uploaded again after a Glasshouse update.</div>
+  <div class="pv-sub" data-t="pv.adblock.custom.desc">Use your own hosts file, online blocklists, and allowed domains to customise what the ad blocker blocks.
+    The TV keeps them, so they stay after a Glasshouse update.</div>
   <div class="oled-warn abc-warn" data-t="pv.adblock.custom.warn">Depending on what it blocks, a list can stop apps, LG's
-    services or software updates working. If something stops working, switch Block its names off to check.</div>
+    services or software updates working. If something stops working, switch Use custom rules off to check.</div>
   <div class="prot-table abc-table">
     <div class="prot-row">
       <div class="prot-main">
-        <div class="prot-title" data-t="pv.adblock.custom.file">Hosts file</div>
-        <div class="prot-desc" id="abc-list">&mdash;</div>
-      </div>
-      <div class="prot-status abc-list-btns">
-        <button type="button" class="pill idle" id="abc-upload" onclick="q('abc-file').click()">&mdash;</button>
-        <button type="button" class="pill idle" id="abc-clear" onclick="clearCustomHosts()" hidden data-t="pv.adblock.custom.delete">Delete</button>
-      </div>
-    </div>
-    <div class="prot-row">
-      <div class="prot-main">
-        <div class="prot-title" data-t="pv.adblock.custom.use">Block its names</div>
-        <div class="prot-desc" data-t="pv.adblock.custom.use.desc">Off keeps the file on the TV but blocks nothing in it.</div>
+        <div class="prot-title" data-t="pv.adblock.custom.use">Use custom rules</div>
+        <div class="prot-desc" id="abc-use-desc">&mdash;</div>
       </div>
       <div class="prot-status"><button type="button" class="pill idle" id="abc-enabled" onclick="toggleCustomHosts()">&mdash;</button></div>
     </div>
@@ -3506,12 +3496,66 @@
       </div>
       <div class="prot-status"><select class="pill-sel" id="abc-mode" onchange="setCustomHostsMode(this.value)"
         aria-label="What is blocked" data-t-aria-label="pv.adblock.custom.how">
-        <option value="add" data-t="pv.adblock.custom.add">Your file and Glasshouse's list</option>
-        <option value="replace" data-t="pv.adblock.custom.replace">Only your file</option>
+        <option value="add" data-t="pv.adblock.custom.add">Your lists and Glasshouse's list</option>
+        <option value="replace" data-t="pv.adblock.custom.replace">Only your lists</option>
       </select></div>
+    </div>
+    <div class="prot-row">
+      <div class="prot-main">
+        <div class="prot-title" data-t="pv.adblock.custom.schedule">Auto-update online lists</div>
+        <div class="prot-desc" id="abc-schedule-desc">&mdash;</div>
+      </div>
+      <div class="prot-status abc-list-btns">
+        <select class="pill-sel" id="abc-schedule" onchange="setCustomSchedule(this.value)"
+          aria-label="Auto-update online lists" data-t-aria-label="pv.adblock.custom.schedule">
+          <option value="daily" data-t="pv.adblock.custom.schedule.daily">Daily</option>
+          <option value="weekly" data-t="pv.adblock.custom.schedule.weekly">Weekly</option>
+          <option value="off" data-t="common.off">Off</option>
+        </select>
+        <button type="button" class="pill idle" id="abc-refresh-all" onclick="refreshAllCustomSources()" hidden data-t="pv.adblock.custom.updateAll">Update all</button>
+      </div>
+    </div>
+    <div class="prot-row">
+      <div class="prot-main">
+        <div class="prot-title" data-t="pv.adblock.custom.file">Hosts file</div>
+        <div class="prot-desc" id="abc-list">&mdash;</div>
+      </div>
+      <div class="prot-status abc-list-btns">
+        <button type="button" class="pill idle" id="abc-file-enabled" onclick="toggleCustomFile()" hidden>&mdash;</button>
+        <button type="button" class="pill idle" id="abc-upload" onclick="q('abc-file').click()">&mdash;</button>
+        <button type="button" class="pill bad" id="abc-clear" onclick="clearCustomFile()" hidden data-t="pv.adblock.custom.delete">Delete</button>
+      </div>
     </div>
   </div>
   <input type="file" id="abc-file" accept=".txt,.hosts,text/plain" hidden onchange="uploadCustomHosts(this)">
+
+  <div class="pv-g"><span data-t="pv.adblock.custom.online">Online blocklists</span> <span class="c" id="abc-src-count"></span></div>
+  <form class="abc-form" id="abc-url-form" onsubmit="event.preventDefault();addCustomSource();">
+    <input type="url" id="abc-url-input" dir="ltr" translate="no" maxlength="2048" autocomplete="off" spellcheck="false"
+      placeholder="https://example.com/hosts.txt" aria-label="Blocklist URL" data-t-aria-label="pv.adblock.custom.urlLabel"
+      aria-describedby="abc-url-hint abc-url-msg">
+    <input type="text" id="abc-name-input" maxlength="60" autocomplete="off" spellcheck="false"
+      placeholder="Name (optional)" data-t-placeholder="pv.adblock.custom.namePlaceholder"
+      aria-label="List name" data-t-aria-label="pv.adblock.custom.nameLabel">
+    <button type="submit" class="pill idle" id="abc-url-add" data-t="pv.adblock.custom.addList">Add list</button>
+  </form>
+  <div class="prot-desc abc-hint" id="abc-url-hint">&mdash;</div>
+  <div class="abc-msg" id="abc-url-msg" role="status" aria-live="polite"></div>
+  <div class="abc-src-list" id="abc-sources"></div>
+
+  <div class="pv-g"><span data-t="pv.adblock.custom.whitelist">Allowed domains</span> <span class="c" id="abc-wl-count"></span></div>
+  <div class="prot-desc abc-hint" data-t="pv.adblock.custom.whitelistDesc">Domains listed here are never blocked by your lists or Glasshouse's list.</div>
+  <form class="abc-form abc-wl-form" id="abc-wl-form" onsubmit="event.preventDefault();addCustomWhitelist();">
+    <input type="text" id="abc-wl-input" dir="ltr" translate="no" maxlength="2000" autocomplete="off" spellcheck="false"
+      placeholder="example.com" aria-label="Domain to allow" data-t-aria-label="pv.adblock.custom.whitelistInput"
+      aria-describedby="abc-wl-msg">
+    <button type="submit" class="pill idle" id="abc-wl-add" data-t="pv.adblock.custom.allowBtn">Allow</button>
+    <button type="button" class="link-btn" id="abc-wl-clear" onclick="clearCustomWhitelist()" hidden data-t="pv.adblock.custom.clearWhitelist">Clear all</button>
+  </form>
+  <div class="abc-msg" id="abc-wl-msg" role="status" aria-live="polite"></div>
+  <div class="abc-wl-list" id="abc-wl-list"></div>
+
+  <div class="pv-note warn" id="abc-limit-warn" hidden data-t="pv.adblock.custom.overLimit">Your enabled lists contain more domains than the current limit, so extra domains are skipped. Disable a list or raise the limit in Server &rsaquo; Advanced.</div>
   <div class="sub" id="abc-detail" role="status" aria-live="polite"></div>
   </details>
 
@@ -4429,6 +4473,17 @@
       <div class="pv-sub" id="tv-dns-dismiss-wrap" hidden><button type="button" class="link-btn" id="tv-dns-dismiss" onclick="dnsDismissError()" data-t="server.dns.dismiss">Dismiss</button></div>
       <div class="pv-adid-rows" id="tv-dns-details"></div>
     </details>
+
+    <div class="pv-g" data-t="server.adblock.heading">Ad blocker</div>
+    <div class="prot-table">
+      <div class="prot-row">
+        <div class="prot-main">
+          <div class="prot-title" id="srv-abmax-lbl" data-t="server.adblock.maxNames">Custom blocklist limit</div>
+          <div class="prot-desc" data-t="server.adblock.maxNames.desc">Maximum domains kept from custom files and online blocklists combined. Higher limits use more memory and can slow name lookups on older TVs.</div>
+        </div>
+        <div class="prot-status"><select class="pill-sel" id="srv-abmax" aria-labelledby="srv-abmax-lbl" onchange="setAdBlockMaxNames(this.value)"></select></div>
+      </div>
+    </div>
 
     <div id="srv-touchpad" hidden>
     <div class="pv-g" data-t="rp.touchpad">Touchpad</div>

@@ -672,11 +672,24 @@ function handlePictureAndPrivacyRoute(req, res, u, pathname) {
       return send(res, 403, JSON.stringify({ ok: false, error: msg('srv.controlsOff', 'controls disabled in config') }));
     }
     if (!postGuard(req, res, 'application/json', false)) return;
+    var limitBytes = privacyModule && privacyModule.adBlockMaxBytes ? privacyModule.adBlockMaxBytes() : 1048576;
+    var maxBody = limitBytes + 262144;
     var cbody = '';
+    var cbytes = 0;
     var ctoo = false;
     req.on('data', function (d) {
+      if (ctoo) return;
+      cbytes += Buffer.isBuffer(d) ? d.length : Buffer.byteLength(String(d));
+      if (cbytes > maxBody) {
+        ctoo = true;
+        send(res, 413, JSON.stringify({
+          ok: false,
+          error: msg('srv.adblock.custom.tooBig', 'the file is over {size}', { size: Math.round(limitBytes / 1048576 * 10) / 10 + ' MB' })
+        }));
+        req.destroy();
+        return;
+      }
       cbody += d;
-      if (cbody.length > 1048576) { ctoo = true; req.destroy(); }
     });
     req.on('end', function () {
       if (ctoo) return;

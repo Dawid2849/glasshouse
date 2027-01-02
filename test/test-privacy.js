@@ -1041,7 +1041,8 @@ test('"replace" blocks only the owner\'s names, on either tier', function () {
 
 test('only the owner\'s names are stored, so an update\'s own list changes take effect', function () {
   withCustom({ mode: 'add', text: 'mine.example.com\n' }, function () {
-    assert.deepEqual(JSON.parse(mockEnv.files[CUSTOM_FILE]).names, ['mine.example.com']);
+    var stored = JSON.parse(mockEnv.files[CUSTOM_FILE]);
+    assert.deepEqual(stored.file.names, ['mine.example.com']);
     // An update that adds a name to the built-in list and drops another.
     var dropped = privacy.ADBLOCK_ADS[0];
     privacy.ADBLOCK_ADS.push('new-in-update.example.com');
@@ -1093,6 +1094,7 @@ test('the owner\'s time-server names wait for the clock like the Everything tier
 
 test('an upload with no names, too many names or no mode is refused and nothing is kept', function () {
   mockEnv.files[FLAG_FILE] = null;
+  privacy.init({ config: { adblock: { maxNames: 10000 } } });
   try {
     assert.strictEqual(setCustom({ mode: 'add', text: '# only a comment\n' }).ok, false);
     var many = [];
@@ -1102,6 +1104,7 @@ test('an upload with no names, too many names or no mode is refused and nothing 
     assert.strictEqual(setCustom({ mode: 'add' }).ok, false, 'a mode change with no list kept');
     assert.strictEqual(privacy.customSummary(), null);
   } finally {
+    privacy.init({ config: {} });
     delete mockEnv.files[FLAG_FILE];
   }
 });

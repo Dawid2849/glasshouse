@@ -48,6 +48,6 @@ To block only TV updates, use [Block TV software updates](advanced.md#system-upd
     * If apps show certificate errors after a power cut, check the TV's date. Set it by hand in LG's settings with **Set Automatically** off.
     * An app that uses its own DNS server isn't blocked.
 
-### Your own list
+### Your own lists
 
-Upload a hosts file or a list of domains under **Custom ad blocking**, up to 10,000 domains. Use it with Glasshouse's list or in place of it. Switch **Block its names** off to test whether it is breaking an app.
+Under **Custom ad blocking**, upload a hosts file, add online blocklist URLs (up to 12, updated automatically daily or weekly, or kept manual), and list domains to allow so they are never blocked. Supports hosts files, plain domain lists and Adblock domain rules (`||domain^`). Each online list and the local file can be turned off separately. Use your lists with Glasshouse's list or in place of it, or switch **Use custom rules** off to test whether a list is breaking an app. The combined domain limit (50,000 by default) can be changed under **Server › Advanced**.

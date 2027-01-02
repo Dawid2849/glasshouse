@@ -11595,24 +11595,22 @@
     "from": "Custom ad blocking"
   },
   "pv.adblock.custom.add": {
-    "text": "Vaša datoteka i Glasshouse-ova lista",
-    "from": "Your file and Glasshouse's list"
+    "text": "Vaše liste i Glasshouse lista",
+    "from": "Your lists and Glasshouse's list"
   },
   "pv.adblock.custom.addDetail": {
-    "text": "Blokirano je {n} naziva iz datoteke pored Glasshouse-ovih {own} za ovaj nivo. U obe liste: {shared}.",
-    "from": "The file’s {n} names are blocked as well as Glasshouse’s {own} for this tier. In both: {shared}."
-  },
-  "pv.adblock.custom.big": {
-    "text": "Ta datoteka je veća od 1 MB.",
-    "from": "That file is over 1 MB."
+    "text": "Blokira se {n} domena sa vaših lista kao i {own} sa Glasshouse liste za ovaj nivo. U obe: {shared}.",
+    "few": "Blokiraju se {n} domena sa vaših lista kao i {own} sa Glasshouse liste za ovaj nivo. U obe: {shared}.",
+    "one": "Blokira se {n} domen sa vaših lista kao i {own} sa Glasshouse liste za ovaj nivo. U obe: {shared}.",
+    "from": "Your lists’ {n} names are blocked as well as Glasshouse’s {own} for this tier. In both: {shared}."
   },
   "pv.adblock.custom.delete": {
     "text": "Obriši",
     "from": "Delete"
   },
   "pv.adblock.custom.desc": {
-    "text": "Koristite sopstvenu hosts datoteku da biste prilagodili šta blokator reklama blokira. TV čuva ovu listu, tako da se ne otprema ponovo nakon ažuriranja Glasshouse-a.",
-    "from": "Use your own hosts file to customise what the ad blocker blocks. The TV keeps the list, so it is not uploaded again after a Glasshouse update."
+    "text": "Koristite sopstveni hosts fajl, onlajn liste blokiranja i dozvoljene domene da prilagodite blokiranje reklama. TV ih čuva i nakon ažuriranja Glasshouse-a.",
+    "from": "Use your own hosts file, online blocklists, and allowed domains to customise what the ad blocker blocks. The TV keeps them, so they stay after a Glasshouse update."
   },
   "pv.adblock.custom.file": {
     "text": "Hosts datoteka",
@@ -11627,8 +11625,8 @@
     "from": "Glasshouse's list is the one the ad blocker uses on its own."
   },
   "pv.adblock.custom.isOff": {
-    "text": "Isključeno: ništa iz datoteke nije blokirano.",
-    "from": "Off: nothing in the file is blocked."
+    "text": "Isključeno: vaše liste i dozvoljeni domeni se ne primenjuju.",
+    "from": "Off: your custom lists and allowed domains are not applied."
   },
   "pv.adblock.custom.leftOut": {
     "text": "Izostavljeno: {n}, kao preusmerenja ili stavke koje nisu nazivi hostova.",
@@ -11655,16 +11653,18 @@
     "from": "Delete the hosts file from the TV?"
   },
   "pv.adblock.custom.replace": {
-    "text": "Samo vaša datoteka",
-    "from": "Only your file"
+    "text": "Samo vaše liste",
+    "from": "Only your lists"
   },
   "pv.adblock.custom.replaceDetail": {
-    "text": "Blokirano je samo {n} naziva iz datoteke, a ne Glasshouse-ovih {own} za ovaj nivo. U obe liste: {shared}.",
-    "from": "Only the file’s {n} names are blocked, not Glasshouse’s {own} for this tier. In both: {shared}."
+    "text": "Blokira se samo {n} domena sa vaših lista, bez {own} sa Glasshouse liste za ovaj nivo. U obe: {shared}.",
+    "few": "Blokiraju se samo {n} domena sa vaših lista, bez {own} sa Glasshouse liste za ovaj nivo. U obe: {shared}.",
+    "one": "Blokira se samo {n} domen sa vaših lista, bez {own} sa Glasshouse liste za ovaj nivo. U obe: {shared}.",
+    "from": "Only your lists’ {n} names are blocked, not Glasshouse’s {own} for this tier. In both: {shared}."
   },
   "pv.adblock.custom.replacing": {
-    "text": "Blokira nazive iz vaše hosts datoteke i nijedan iz Glasshouse-ove liste, ni na jednom nivou.",
-    "from": "Blocks the names in your hosts file and none of Glasshouse’s, on either tier."
+    "text": "Blokira samo imena sa vaših lista i nijedno sa Glasshouse liste na oba nivoa.",
+    "from": "Blocks the names in your lists and none of Glasshouse’s, on either tier."
   },
   "pv.adblock.custom.saved": {
     "text": "Sačuvano {file}: {n} naziva.",
@@ -11695,16 +11695,16 @@
     "from": "Uploading {file}…"
   },
   "pv.adblock.custom.use": {
-    "text": "Blokiraj njene nazive",
-    "from": "Block its names"
+    "text": "Koristi sopstvena pravila",
+    "from": "Use custom rules"
   },
   "pv.adblock.custom.use.desc": {
-    "text": "Isključeno zadržava datoteku na TV-u, ali ne blokira ništa iz nje.",
-    "from": "Off keeps the file on the TV but blocks nothing in it."
+    "text": "Isključeno čuva liste i dozvoljene domene na TV-u bez primene.",
+    "from": "Off keeps your lists and allowed domains on the TV, without applying them."
   },
   "pv.adblock.custom.warn": {
-    "text": "U zavisnosti od toga šta blokira, lista može zaustaviti rad aplikacija, LG-jevih servisa ili ažuriranja softvera. Ako nešto prestane da radi, isključite „Blokiraj njene nazive“ da biste proverili.",
-    "from": "Depending on what it blocks, a list can stop apps, LG's services or software updates working. If something stops working, switch Block its names off to check."
+    "text": "U zavisnosti od sadržaja, lista može zaustaviti aplikacije, LG usluge ili ažuriranja softvera. Ako nešto prestane da radi, isključite Koristi sopstvena pravila.",
+    "from": "Depending on what it blocks, a list can stop apps, LG's services or software updates working. If something stops working, switch Use custom rules off to check."
   },
   "pv.adblock.compare": {
     "text": "Uporedi šta svaki režim blokira",
@@ -23124,5 +23124,247 @@
   "ss.video.fallbackDesc": {
     "text": "Koristi se kada druga aplikacija zauzima video (npr. pauziran film).",
     "from": "Used when another app holds the video (like a paused movie)."
+  },
+  "pv.adblock.custom.addList": {
+    "text": "Dodaj listu",
+    "from": "Add list"
+  },
+  "pv.adblock.custom.adding": {
+    "text": "Preuzimanje liste…",
+    "from": "Downloading list…"
+  },
+  "pv.adblock.custom.allowBtn": {
+    "text": "Dozvoli",
+    "from": "Allow"
+  },
+  "pv.adblock.custom.allowedCount": {
+    "text": "Dozvoljeno: {n}.",
+    "from": "Allowed: {n}."
+  },
+  "pv.adblock.custom.bigLimit": {
+    "text": "Taj fajl je veći od {mb} MB.",
+    "from": "That file is over {mb} MB."
+  },
+  "pv.adblock.custom.clearWhitelist": {
+    "text": "Obriši sve",
+    "from": "Clear all"
+  },
+  "pv.adblock.custom.clearWhitelistConfirm": {
+    "text": "Ukloniti sve dozvoljene domene?",
+    "from": "Remove all allowed domains?"
+  },
+  "pv.adblock.custom.lastUpdated": {
+    "text": "Poslednje ažuriranje: {date}.",
+    "from": "Last updated {date}."
+  },
+  "pv.adblock.custom.nameLabel": {
+    "text": "Naziv liste",
+    "from": "List name"
+  },
+  "pv.adblock.custom.namePlaceholder": {
+    "text": "Naziv (opciono)",
+    "from": "Name (optional)"
+  },
+  "pv.adblock.custom.noSources": {
+    "text": "Još nema dodatih onlajn lista.",
+    "from": "No online lists added yet."
+  },
+  "pv.adblock.custom.notUpdatedYet": {
+    "text": "Još nije ažurirano po rasporedu.",
+    "from": "Not updated on a schedule yet."
+  },
+  "pv.adblock.custom.onAllowed": {
+    "text": "Uključeno · {n} dozvoljeno",
+    "from": "On · {n} allowed"
+  },
+  "pv.adblock.custom.online": {
+    "text": "Onlajn liste blokiranja",
+    "from": "Online blocklists"
+  },
+  "pv.adblock.custom.overLimit": {
+    "text": "Uključene liste sadrže više domena od trenutnog ograničenja, pa se višak preskače. Isključite listu ili povećajte ograničenje u Server › Napredno.",
+    "from": "Your enabled lists contain more domains than the current limit, so extra domains are skipped. Disable a list or raise the limit in Server › Advanced."
+  },
+  "pv.adblock.custom.removeAllowed": {
+    "text": "Ukloni {domain}",
+    "from": "Remove {domain}"
+  },
+  "pv.adblock.custom.removeSourceConfirm": {
+    "text": "Ukloniti ovu onlajn listu?",
+    "from": "Remove this online list?"
+  },
+  "pv.adblock.custom.schedule": {
+    "text": "Automatsko ažuriranje onlajn lista",
+    "from": "Auto-update online lists"
+  },
+  "pv.adblock.custom.schedule.daily": {
+    "text": "Dnevno",
+    "from": "Daily"
+  },
+  "pv.adblock.custom.schedule.weekly": {
+    "text": "Nedeljno",
+    "from": "Weekly"
+  },
+  "pv.adblock.custom.scheduleNoSources": {
+    "text": "Dodajte onlajn listu ispod da se automatski održava ažurnom.",
+    "from": "Add an online list below to keep it up to date automatically."
+  },
+  "pv.adblock.custom.skippedShort": {
+    "text": "preskočeno {n}",
+    "few": "preskočeno {n}",
+    "one": "preskočen {n}",
+    "from": "{n} skipped"
+  },
+  "pv.adblock.custom.sourceSaved": {
+    "text": "Dodato {name}: {n} imena.",
+    "few": "Dodato {name}: {n} imena.",
+    "one": "Dodato {name}: {n} ime.",
+    "from": "Added {name}: {n} names."
+  },
+  "pv.adblock.custom.updateAll": {
+    "text": "Ažuriraj sve",
+    "from": "Update all"
+  },
+  "pv.adblock.custom.updateFailed": {
+    "text": "Ažuriranje nije uspelo.",
+    "from": "Update failed."
+  },
+  "pv.adblock.custom.updateKept": {
+    "text": "Ažuriranje nije uspelo — čuva se prethodnih {n} imena.",
+    "few": "Ažuriranje nije uspelo — čuva se prethodnih {n} imena.",
+    "one": "Ažuriranje nije uspelo — čuva se prethodno {n} ime.",
+    "from": "Update failed — keeping the previous {n} names."
+  },
+  "pv.adblock.custom.updateOne": {
+    "text": "Ažuriraj",
+    "from": "Update"
+  },
+  "pv.adblock.custom.updatedAll": {
+    "text": "Ažurirano {n} onlajn lista.",
+    "few": "Ažurirane {n} onlajn liste.",
+    "one": "Ažurirana {n} onlajn lista.",
+    "from": "Updated {n} online lists."
+  },
+  "pv.adblock.custom.updatedAt": {
+    "text": "ažurirano {date}",
+    "from": "updated {date}"
+  },
+  "pv.adblock.custom.updating": {
+    "text": "Ažuriranje…",
+    "from": "Updating…"
+  },
+  "pv.adblock.custom.updatingAll": {
+    "text": "Ažuriranje onlajn lista…",
+    "from": "Updating online lists…"
+  },
+  "pv.adblock.custom.urlHint": {
+    "text": "Podržava hosts fajlove, obične liste domena i Adblock pravila (||domain^). Ograničenje: {n} domena, {mb} MB po listi (menja se u Server › Napredno).",
+    "from": "Supports hosts files, plain domain lists, and Adblock rules (||domain^). Limit: {n} domains, {mb} MB per list (change in Server › Advanced)."
+  },
+  "pv.adblock.custom.urlLabel": {
+    "text": "URL liste blokiranja",
+    "from": "Blocklist URL"
+  },
+  "pv.adblock.custom.whitelist": {
+    "text": "Dozvoljeni domeni",
+    "from": "Allowed domains"
+  },
+  "pv.adblock.custom.whitelistDesc": {
+    "text": "Domeni navedeni ovde nikada nisu blokirani ni vašim ni Glasshouse listama.",
+    "from": "Domains listed here are never blocked by your lists or Glasshouse's list."
+  },
+  "pv.adblock.custom.whitelistInput": {
+    "text": "Domen za dozvolu",
+    "from": "Domain to allow"
+  },
+  "pv.adblock.custom.whitelistOnly": {
+    "text": "Za ovaj nivo koristi se {own} Glasshouse imena.",
+    "from": "Glasshouse’s {own} names are used for this tier."
+  },
+  "server.adblock.heading": {
+    "text": "Blokator reklama",
+    "from": "Ad blocker"
+  },
+  "server.adblock.limitDefault": {
+    "text": "{n} domena ({mb} MB, podrazumevano)",
+    "from": "{n} domains ({mb} MB, default)"
+  },
+  "server.adblock.limitOption": {
+    "text": "{n} domena ({mb} MB)",
+    "from": "{n} domains ({mb} MB)"
+  },
+  "server.adblock.maxNames": {
+    "text": "Ograničenje sopstvenih lista",
+    "from": "Custom blocklist limit"
+  },
+  "server.adblock.maxNames.desc": {
+    "text": "Najveći ukupan broj domena iz lokalnih fajlova i onlajn lista. Veća ograničenja koriste više memorije i mogu usporiti pretragu imena na starijim TV-ima.",
+    "from": "Maximum domains kept from custom files and online blocklists combined. Higher limits use more memory and can slow name lookups on older TVs."
+  },
+  "srv.adblock.badMaxNames": {
+    "text": "nevažeće ograničenje liste blokiranja",
+    "from": "invalid blocklist limit"
+  },
+  "srv.adblock.custom.badDomain": {
+    "text": "nevažeći naziv domena: {name}",
+    "from": "invalid domain name: {name}"
+  },
+  "srv.adblock.custom.badSchedule": {
+    "text": "raspored mora biti off, daily ili weekly",
+    "from": "schedule must be off, daily or weekly"
+  },
+  "srv.adblock.custom.badUrl": {
+    "text": "Unesite važeću http:// ili https:// adresu bez kredencijala i localhost-a.",
+    "from": "Enter a valid http:// or https:// address without credentials or localhost."
+  },
+  "srv.adblock.custom.duplicateUrl": {
+    "text": "taj URL liste je već dodat",
+    "from": "that list URL has already been added"
+  },
+  "srv.adblock.custom.emptyWhitelist": {
+    "text": "Unesite domen koji želite da dozvolite, npr. example.com.",
+    "from": "Enter a domain name to allow, such as example.com."
+  },
+  "srv.adblock.custom.fetchFailed": {
+    "text": "nije moguće preuzeti listu",
+    "from": "could not download the list"
+  },
+  "srv.adblock.custom.refreshBusy": {
+    "text": "liste se već ažuriraju",
+    "from": "lists are already updating"
+  },
+  "srv.adblock.custom.someFailed": {
+    "text": "nije moguće ažurirati {n} onlajn lista",
+    "few": "nije moguće ažurirati {n} onlajn liste",
+    "one": "nije moguće ažurirati {n} onlajn listu",
+    "from": "{n} online list(s) could not be updated"
+  },
+  "srv.adblock.custom.sourceMissing": {
+    "text": "onlajn lista nije pronađena",
+    "from": "online list not found"
+  },
+  "srv.adblock.custom.tooBig": {
+    "text": "fajl prelazi {size}",
+    "from": "the file is over {size}"
+  },
+  "srv.adblock.custom.tooManySources": {
+    "text": "može se dodati najviše {max} onlajn lista",
+    "from": "at most {max} online lists can be added"
+  },
+  "srv.adblock.custom.tooManyTotal": {
+    "text": "objedinjene liste imaju {n} imena; trenutno ograničenje je {max}. Isključite listu ili povećajte ograničenje u Server › Napredno.",
+    "from": "combined lists have {n} names; the current limit is {max}. Disable a list or raise the limit in Server › Advanced."
+  },
+  "srv.adblock.custom.tooManyWhitelist": {
+    "text": "može se sačuvati najviše {max} dozvoljenih domena",
+    "from": "at most {max} allowed domains can be saved"
+  },
+  "tv.privacy.custom.allowed": {
+    "text": "{n} dozvoljeno",
+    "from": "{n} allowed"
+  },
+  "pv.adblock.custom.use.empty": {
+    "text": "Prvo dodajte onlajn listu, hosts fajl ili dozvoljeni domen.",
+    "from": "Add an online list, hosts file or allowed domain first."
   }
 }

@@ -129,7 +129,7 @@ Revoking access on the TV stops future reads by approved browsers. It cannot rec
 
 ## What leaves the TV
 
-No usage data. Glasshouse contacts the internet only for what you ask of it, such as updates, apps and IPTV. Log forwarding, network time and daily update checks are off to begin with.
+No usage data. Glasshouse contacts the internet only for what you ask of it, such as updates, apps, online ad blocklists you add, and IPTV. Log forwarding, network time and daily update checks are off to begin with.
 
 IPTV playlists and passwords stay on the TV, in a folder only its administrator can read. The dashboard never shows them.
 

@@ -985,6 +985,12 @@ function doControlNow(action, value, cb, verifyRouting) {
       }
       return privacy.setAdBlock(abMode, function (res) { cb(res); });
 
+    case 'setAdBlockMaxNames':
+      return privacy.setAdBlockMaxNames(value, function (r) {
+        if (r && !r.ok) return cb(r);
+        cb(typeof updateSummaryFn === 'function' ? getUpdateSummary() : r);
+      });
+
     /*
      * Everything the Privacy tab's summary counts as still on, switched off
      * one at a time through the actions above. Read fresh, so it acts on the

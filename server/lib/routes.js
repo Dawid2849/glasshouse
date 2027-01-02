@@ -1353,6 +1353,7 @@ function updateSummary() {
   var s = updaterModule.updateSummary();
   s.autoInstallNext = autoUpdate.next();
   s.tvUpdatesBlocked = privacyModule.tvUpdatesBlocked();
+  s.adblockMaxNames = privacyModule && privacyModule.adBlockMaxNames ? privacyModule.adBlockMaxNames() : 50000;
   // Whether LG's updater itself is held down; null where the TV has none to hold.
   s.tvUpdaterStopped = servicesModule && servicesModule.available && servicesModule.available('lgupdater') ? servicesModule.isDisabled('lgupdater') : null;
   // LG's own switch for store apps updating by themselves; null where the TV has none.

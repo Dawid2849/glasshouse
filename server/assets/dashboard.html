@@ -2598,6 +2598,8 @@ function privacyRows(d) {
       r.push({ label: t('pv.adblock.custom', 'Custom ad blocking'),
                value: !ab.custom.enabled
                  ? t('tv.privacy.custom.off', 'Off, {n} names kept', { n: ab.custom.count })
+                 : ab.custom.count === 0 && ab.custom.whitelistCount > 0
+                 ? t('tv.privacy.custom.allowed', '{n} allowed', { n: ab.custom.whitelistCount })
                  : ab.custom.mode === 'add'
                  ? t('tv.privacy.custom.add', '{n} names, with Glasshouse’s', { n: ab.custom.count })
                  : t('tv.privacy.custom.replace', '{n} names, instead of Glasshouse’s', { n: ab.custom.count }),

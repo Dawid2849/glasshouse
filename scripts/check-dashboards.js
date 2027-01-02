@@ -1019,7 +1019,8 @@ async function visitServerTab(browser, base, problems) {
     const names = await page.locator('#ssh-keys .ssh-k > div:first-child').allTextContents();
     if (names[0] === 'ssh-ed25519' || !/1/.test(names[0]) || names[1] !== 'laptop') fail('key names: ' + names.join());
     const groups = await page.locator('#srv-adv .pv-g').evaluateAll(gs => gs.map(g => g.getAttribute('data-t')));
-    if (groups.join() !== 'server.autoInstall.heading,server.network,rp.touchpad,server.developer,server.experimental') fail('groups: ' + groups.join());
+    if (groups.join() !== 'server.autoInstall.heading,server.network,server.adblock.heading,rp.touchpad,server.developer,server.experimental') fail('groups: ' + groups.join());
+    await page.locator('#srv-abmax').waitFor({ state: 'visible' });
     const debuggerCheck = await page.evaluate(async () => {
       const send = sendCommand, check = checkDebugger, sent = [];
       const button = q('srv-devtools'), rules = q('debug-rules');
@@ -12158,6 +12159,72 @@ async function visitAdblockCards(browser, base, problems) {
     await page.locator('#ab-ads').click();
     await page.waitForFunction(() => !document.getElementById('adblock-reconnect').hidden);
     if (JSON.stringify(writes) !== JSON.stringify(['off', 'full', 'ads'])) fail('unexpected tier writes: ' + JSON.stringify(writes));
+    // Custom ad blocking: online list add/toggle/remove, whitelist, and error box.
+    const customState = {
+      mode: 'add', enabled: true, count: 0, totalRaw: 0, overLimit: false,
+      maxNames: 50000, maxBytes: 5 * 1024 * 1024, maxSources: 12,
+      updated: null, lastRefresh: null, schedule: 'daily', refreshing: false,
+      localFile: null, sources: [], whitelist: [], whitelistCount: 0,
+      shared: 0, ownCount: 100, blocked: 100
+    };
+    await page.route('**/api/privacy', async route => {
+      const response = await route.fetch();
+      const data = await response.json();
+      const hasAny = customState.localFile || customState.sources.length || customState.whitelist.length;
+      data.adblock = { enabled: mode !== 'off', mode, maxNames: 50000, maxBytes: 5 * 1024 * 1024, maxSources: 12,
+        custom: hasAny ? customState : null };
+      await route.fulfill({ json: data });
+    });
+    await page.route('**/api/adblock/custom', async route => {
+      const body = route.request().postDataJSON();
+      if (body.action === 'addSource') {
+        if (body.url.includes('fail')) return route.fulfill({ status: 400, json: { ok: false, error: 'download failed' } });
+        const src = { id: 'abc12345', url: body.url, name: body.name || null, enabled: true, count: 42, skipped: 0, updated: new Date().toISOString(), error: null };
+        customState.sources.push(src);
+        customState.count = 42;
+        return route.fulfill({ json: { ok: true, source: src, custom: customState } });
+      }
+      if (body.action === 'toggleSource') {
+        const s = customState.sources.find(x => x.id === body.id);
+        if (s) s.enabled = body.enabled;
+        customState.count = s && s.enabled ? 42 : 0;
+        return route.fulfill({ json: { ok: true, custom: customState } });
+      }
+      if (body.action === 'removeSource') {
+        customState.sources = customState.sources.filter(x => x.id !== body.id);
+        customState.count = 0;
+        return route.fulfill({ json: { ok: true, custom: customState } });
+      }
+      if (body.action === 'addWhitelist') {
+        customState.whitelist.push(body.domains);
+        customState.whitelistCount = customState.whitelist.length;
+        return route.fulfill({ json: { ok: true, custom: customState } });
+      }
+      if (body.action === 'removeWhitelist') {
+        customState.whitelist = customState.whitelist.filter(d => d !== body.domain);
+        customState.whitelistCount = customState.whitelist.length;
+        return route.fulfill({ json: { ok: true, custom: customState } });
+      }
+      await route.fulfill({ json: { ok: true, custom: customState } });
+    });
+    await page.locator('#disc-adblock-custom > summary').click();
+    await page.fill('#abc-url-input', 'https://fail.example.com/list.txt');
+    await page.click('#abc-url-add');
+    await page.locator('#abc-url-msg .err-note').waitFor({ state: 'visible' });
+    if (await page.inputValue('#abc-url-input') !== 'https://fail.example.com/list.txt') fail('failed URL was cleared');
+    await page.fill('#abc-url-input', 'https://good.example.com/list.txt');
+    await page.fill('#abc-name-input', 'Good');
+    await page.click('#abc-url-add');
+    await page.locator('#abc-sources .abc-src-item').waitFor({ state: 'visible' });
+    await page.locator('#abc-sources button[data-act="toggle"]').click();
+    await page.waitForSelector('#abc-sources button[data-act="toggle"][aria-pressed="false"]');
+    await page.fill('#abc-wl-input', 'safe.example.com');
+    await page.click('#abc-wl-add');
+    await page.locator('#abc-wl-list .abc-wl-chip').waitFor({ state: 'visible' });
+    await page.locator('#abc-wl-list .abc-wl-del').click();
+    await page.waitForFunction(() => document.querySelectorAll('#abc-wl-list .abc-wl-chip').length === 0);
+    await page.locator('#abc-sources button[data-act="remove"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#abc-sources .abc-src-item').length === 0);
   } finally { await page.unrouteAll({ behavior: 'wait' }); await page.close(); }
 }
 

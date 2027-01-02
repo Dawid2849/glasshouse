@@ -654,7 +654,7 @@ async function loadPrivacy() {
       abDetail.textContent = '';
     }
     q('adblock-help').hidden = mode === 'off';
-    renderCustomHosts(ab.custom, mode);
+    renderCustomHosts(ab.custom, mode, ab);
     renderSimple(d);
   } catch (e) {
     q('ps').hidden = true;
@@ -754,54 +754,204 @@ let adblockReconnectTimer = null;
  * page's error bar is out of sight this far down.
  */
 let customHosts = null;
-// How a list not yet uploaded will be used.
+// How lists not yet added will be used.
 let customHostsMode = 'add';
-// The last action's outcome, shown until the next: { text, bad }.
+// The last general action's outcome, shown until the next: { text, bad }.
 let customHostsNote = null;
+let customMaxNames = 50000;
+let customMaxBytes = 5 * 1024 * 1024;
+let customMaxSources = 12;
+let customScheduleDraft = 'daily';
+let customBusy = false;
+
+function customFormatDate(iso) {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return '';
+  return dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function customFormatDateTime(iso) {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return '';
+  return dt.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+function customMbText(bytes) {
+  return String(Math.round(bytes / 1048576 * 10) / 10);
+}
+
+function customHostOf(url) {
+  const m = /^https?:\/\/(?:www\.)?([^\/:?#]+)/i.exec(url || '');
+  return m ? m[1] : url;
+}
 
 function customHostsListText(cu) {
-  if (!cu) return t('pv.adblock.custom.noList', 'None uploaded yet.');
-  const when = cu.updated ? new Date(cu.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  const names = t('pv.adblock.custom.summary', '{n} names', { n: cu.count });
-  return [cu.file, names, when && t('pv.adblock.custom.uploaded', 'uploaded {date}', { date: when })].filter(Boolean).join(' · ');
+  const lf = cu && cu.localFile;
+  if (!lf) return t('pv.adblock.custom.noList', 'None uploaded yet.');
+  const when = customFormatDate(lf.updated);
+  const names = t('pv.adblock.custom.summary', '{n} names', { n: lf.count });
+  const parts = [lf.name, names, when && t('pv.adblock.custom.uploaded', 'uploaded {date}', { date: when })];
+  if (!lf.enabled) parts.push(t('common.off', 'Off'));
+  return parts.filter(Boolean).join(' · ');
 }
 
 function customHostsStatus(cu, mode) {
   if (!cu) return '';
-  if (!cu.enabled) return t('pv.adblock.custom.isOff', 'Off: nothing in the file is blocked.');
+  if (!cu.enabled) return t('pv.adblock.custom.isOff', 'Off: your custom lists and allowed domains are not applied.');
   if (mode === 'off') return t('pv.adblock.custom.offNote', 'Nothing is blocked while the blocker is off.');
+  const hasLists = !!(cu.localFile || (cu.sources && cu.sources.length));
   const vars = { n: cu.count, own: cu.ownCount, shared: cu.shared };
-  let text = cu.mode === 'add'
-    ? t('pv.adblock.custom.addDetail', 'The file’s {n} names are blocked as well as Glasshouse’s {own} for this tier. In both: {shared}.', vars)
-    : t('pv.adblock.custom.replaceDetail', 'Only the file’s {n} names are blocked, not Glasshouse’s {own} for this tier. In both: {shared}.', vars);
-  // The ad blocker's own count: blocked software updates are a separate setting.
+  let text = !hasLists
+    ? t('pv.adblock.custom.whitelistOnly', 'Glasshouse’s {own} names are used for this tier.', vars)
+    : cu.mode === 'add'
+    ? t('pv.adblock.custom.addDetail', 'Your lists’ {n} names are blocked as well as Glasshouse’s {own} for this tier. In both: {shared}.', vars)
+    : t('pv.adblock.custom.replaceDetail', 'Only your lists’ {n} names are blocked, not Glasshouse’s {own} for this tier. In both: {shared}.', vars);
+  if (cu.whitelistCount) {
+    text += ' ' + t('pv.adblock.custom.allowedCount', 'Allowed: {n}.', { n: cu.whitelistCount });
+  }
   return text + ' ' + t('pv.adblock.custom.total', 'The ad blocker blocks {n} names.', { n: cu.blocked });
 }
 
-function renderCustomHosts(cu, mode) {
+function renderCustomSources(cu) {
+  const box = q('abc-sources');
+  const sources = (cu && cu.sources) || [];
+  q('abc-src-count').textContent = sources.length + ' / ' + customMaxSources;
+  q('abc-url-add').disabled = customBusy || sources.length >= customMaxSources;
+  q('abc-url-hint').textContent = t('pv.adblock.custom.urlHint',
+    'Supports hosts files, plain domain lists, and Adblock rules (||domain^). Limit: {n} domains, {mb} MB per list (change in Server › Advanced).',
+    { n: customMaxNames.toLocaleString(), mb: customMbText(customMaxBytes) });
+  if (!sources.length) {
+    box.innerHTML = `<div class="prot-desc abc-empty">${esc(t('pv.adblock.custom.noSources', 'No online lists added yet.'))}</div>`;
+    return;
+  }
+  const dis = customBusy ? ' disabled' : '';
+  box.innerHTML = sources.map(s => {
+    const title = s.name || customHostOf(s.url);
+    const when = customFormatDateTime(s.updated);
+    const meta = [t('pv.adblock.custom.summary', '{n} names', { n: s.count })];
+    if (when) meta.push(t('pv.adblock.custom.updatedAt', 'updated {date}', { date: when }));
+    if (s.skipped) meta.push(t('pv.adblock.custom.skippedShort', '{n} skipped', { n: s.skipped }));
+    const errHtml = s.error
+      ? errorBox(s.error, s.count > 0
+          ? t('pv.adblock.custom.updateKept', 'Update failed — keeping the previous {n} names.', { n: s.count })
+          : t('pv.adblock.custom.updateFailed', 'Update failed.'))
+      : '';
+    return `<div class="abc-src-item" data-id="${esc(s.id)}">` +
+      `<div class="abc-src-head">` +
+        `<div class="abc-src-info">` +
+          `<div class="prot-title">${esc(title)}</div>` +
+          `<div class="abc-src-url" dir="ltr" translate="no">${esc(s.url)}</div>` +
+          `<div class="prot-desc abc-src-meta">${esc(meta.join(' · '))}</div>` +
+        `</div>` +
+        `<div class="abc-src-acts">` +
+          `<button type="button" class="pill pill-toggle ${s.enabled ? 'good' : 'idle'}" data-act="toggle" data-id="${esc(s.id)}" data-on="${s.enabled ? '1' : '0'}" aria-pressed="${s.enabled ? 'true' : 'false'}"${dis}>${esc(s.enabled ? t('common.on', 'On') : t('common.off', 'Off'))}</button>` +
+          `<button type="button" class="pill idle" data-act="refresh" data-id="${esc(s.id)}"${dis}>${esc(t('pv.adblock.custom.updateOne', 'Update'))}</button>` +
+          `<button type="button" class="pill bad" data-act="remove" data-id="${esc(s.id)}"${dis}>${esc(t('ss.entityList.remove', 'Remove'))}</button>` +
+        `</div>` +
+      `</div>` +
+      errHtml +
+    `</div>`;
+  }).join('');
+}
+
+function renderCustomWhitelist(cu) {
+  const list = (cu && cu.whitelist) || [];
+  q('abc-wl-count').textContent = list.length ? String(list.length) : '';
+  q('abc-wl-clear').hidden = list.length < 2;
+  q('abc-wl-clear').disabled = customBusy;
+  q('abc-wl-add').disabled = customBusy;
+  const box = q('abc-wl-list');
+  if (!list.length) {
+    box.innerHTML = '';
+    return;
+  }
+  const dis = customBusy ? ' disabled' : '';
+  box.innerHTML = list.map(domain =>
+    `<span class="abc-wl-chip" dir="ltr" translate="no">` +
+      `<span>${esc(domain)}</span>` +
+      `<button type="button" class="abc-wl-del" data-domain="${esc(domain)}" aria-label="${esc(t('pv.adblock.custom.removeAllowed', 'Remove {domain}', { domain }))}"${dis}>&times;</button>` +
+    `</span>`
+  ).join('');
+}
+
+function renderCustomHosts(cu, mode, ab) {
   customHosts = cu || null;
+  if (ab && typeof ab.maxNames === 'number') customMaxNames = ab.maxNames;
+  if (ab && typeof ab.maxBytes === 'number') customMaxBytes = ab.maxBytes;
+  if (ab && typeof ab.maxSources === 'number') customMaxSources = ab.maxSources;
+  if (cu && typeof cu.maxNames === 'number') customMaxNames = cu.maxNames;
+  if (cu && typeof cu.maxBytes === 'number') customMaxBytes = cu.maxBytes;
+  if (cu && typeof cu.maxSources === 'number') customMaxSources = cu.maxSources;
   updateToggle('abc-enabled', {
     cls: cu && cu.enabled ? 'good' : 'idle',
     label: cu && cu.enabled ? t('common.on', 'On') : t('common.off', 'Off'),
     on: !!(cu && cu.enabled),
-    disabled: !cu
+    disabled: !cu || customBusy
   });
+  q('abc-use-desc').textContent = cu
+    ? t('pv.adblock.custom.use.desc', 'Off keeps your lists and allowed domains on the TV, without applying them.')
+    : t('pv.adblock.custom.use.empty', 'Add an online list, hosts file or allowed domain first.');
+  const lf = cu && cu.localFile;
+  const fileToggle = q('abc-file-enabled');
+  fileToggle.hidden = !lf;
+  if (lf) {
+    updateToggle('abc-file-enabled', {
+      cls: lf.enabled ? 'good' : 'idle',
+      label: lf.enabled ? t('common.on', 'On') : t('common.off', 'Off'),
+      on: !!lf.enabled,
+      disabled: customBusy
+    });
+  }
   q('abc-list').textContent = customHostsListText(cu);
-  q('abc-upload').textContent = cu ? t('pv.adblock.custom.uploadNew', 'Upload a new file') : t('pv.adblock.custom.upload', 'Upload a file');
-  q('abc-clear').hidden = !cu;
+  q('abc-upload').textContent = lf ? t('pv.adblock.custom.uploadNew', 'Upload a new file') : t('pv.adblock.custom.upload', 'Upload a file');
+  q('abc-upload').disabled = customBusy;
+  q('abc-clear').hidden = !lf;
+  q('abc-clear').disabled = customBusy;
   q('abc-mode').value = cu ? cu.mode : customHostsMode;
-  if (cu && cu.enabled && cu.mode === 'replace' && mode !== 'off') {
+  q('abc-mode').disabled = customBusy;
+  const sources = (cu && cu.sources) || [];
+  const schedule = cu ? (cu.schedule || 'daily') : customScheduleDraft;
+  q('abc-schedule').value = schedule;
+  q('abc-schedule').disabled = customBusy;
+  const lastWhen = cu && customFormatDateTime(cu.lastRefresh);
+  q('abc-schedule-desc').textContent = !sources.length
+    ? t('pv.adblock.custom.scheduleNoSources', 'Add an online list below to keep it up to date automatically.')
+    : lastWhen
+    ? t('pv.adblock.custom.lastUpdated', 'Last updated {date}.', { date: lastWhen })
+    : t('pv.adblock.custom.notUpdatedYet', 'Not updated on a schedule yet.');
+  const refBtn = q('abc-refresh-all');
+  refBtn.hidden = !sources.length;
+  refBtn.disabled = customBusy || !!(cu && cu.refreshing);
+  refBtn.textContent = (cu && cu.refreshing)
+    ? t('pv.adblock.custom.updating', 'Updating…')
+    : t('pv.adblock.custom.updateAll', 'Update all');
+
+  renderCustomSources(cu);
+  renderCustomWhitelist(cu);
+  q('abc-limit-warn').hidden = !(cu && cu.overLimit);
+
+  const hasBlockLists = !!(lf || sources.length);
+  if (cu && cu.enabled && cu.mode === 'replace' && hasBlockLists && mode !== 'off') {
     q('adblock-detail').hidden = false;
     q('adblock-detail').textContent = t('pv.adblock.custom.replacing',
-      'Blocks the names in your hosts file and none of Glasshouse’s, on either tier.');
+      'Blocks the names in your lists and none of Glasshouse’s, on either tier.');
   } else if (q('adblock-detail')) {
     q('adblock-detail').hidden = true;
   }
   const el = q('abc-detail');
-  el.textContent = customHostsNote ? customHostsNote.text : customHostsStatus(cu, mode);
-  el.classList.toggle('bad', !!(customHostsNote && customHostsNote.bad));
+  if (customHostsNote) {
+    if (customHostsNote.bad) noteError(el, customHostsNote.text);
+    else el.textContent = customHostsNote.text;
+  } else {
+    el.textContent = customHostsStatus(cu, mode);
+  }
+  const wlCount = cu && cu.whitelistCount ? cu.whitelistCount : 0;
   q('abc-summary').textContent = !cu ? t('pv.adblock.custom.notUsed', 'None')
-    : cu.enabled ? t('pv.adblock.custom.onCount', 'On · {n} names', { n: cu.count })
+    : !cu.enabled ? t('common.off', 'Off')
+    : cu.count > 0 ? t('pv.adblock.custom.onCount', 'On · {n} names', { n: cu.count })
+    : wlCount > 0 ? t('pv.adblock.custom.onAllowed', 'On · {n} allowed', { n: wlCount })
     : t('common.off', 'Off');
 }
 
@@ -810,32 +960,67 @@ function noteCustomHosts(text, bad) {
   if (text) text = text.charAt(0).toUpperCase() + text.slice(1);
   customHostsNote = text ? { text, bad: !!bad } : null;
   const el = q('abc-detail');
-  if (!text) return;
-  el.textContent = text;
-  el.classList.toggle('bad', !!bad);
+  if (!text) {
+    el.textContent = '';
+    return;
+  }
+  if (bad) noteError(el, text);
+  else el.textContent = text;
 }
 
-async function postCustomHosts(body) {
-  for (const id of ['abc-enabled', 'abc-upload', 'abc-clear', 'abc-mode']) q(id).disabled = true;
+function noteCustomTarget(id, text, bad) {
+  const el = q(id);
+  if (!el) return;
+  if (!text) {
+    el.textContent = '';
+    return;
+  }
+  text = text.charAt(0).toUpperCase() + text.slice(1);
+  if (bad) noteError(el, text);
+  else el.textContent = text;
+}
+
+async function postCustomHosts(body, errTarget) {
+  customBusy = true;
+  for (const id of ['abc-enabled', 'abc-file-enabled', 'abc-upload', 'abc-clear', 'abc-mode', 'abc-schedule', 'abc-refresh-all', 'abc-url-add', 'abc-wl-add', 'abc-wl-clear']) {
+    const el = q(id);
+    if (el) el.disabled = true;
+  }
   try {
     const r = await fetch(api('/api/adblock/custom'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     });
     const j = await r.json();
-    if (j.ok) noteCustomHosts(null);
-    else noteCustomHosts(j.error || t('common.actionFailed', 'Action failed'), true);
+    if (j.ok) {
+      if (errTarget && errTarget !== 'inline') noteCustomTarget(errTarget, '');
+      else noteCustomHosts(null);
+    } else if (errTarget === 'inline' && j.custom) {
+      noteCustomHosts(null);
+    } else {
+      const msg = j.error || t('common.actionFailed', 'Action failed');
+      if (errTarget && errTarget !== 'inline') noteCustomTarget(errTarget, msg, true);
+      else noteCustomHosts(msg, true);
+    }
     return j;
   } catch (e) {
-    noteCustomHosts(e.message, true);
+    const msg = e.message || t('common.actionFailed', 'Action failed');
+    if (errTarget && errTarget !== 'inline') noteCustomTarget(errTarget, msg, true);
+    else noteCustomHosts(msg, true);
     return null;
   } finally {
-    for (const id of ['abc-upload', 'abc-clear', 'abc-mode']) q(id).disabled = false;
+    customBusy = false;
     await loadPrivacy();
   }
 }
 
 function toggleCustomHosts() {
   if (customHosts) postCustomHosts({ enabled: !customHosts.enabled });
+}
+
+function toggleCustomFile() {
+  if (customHosts && customHosts.localFile) {
+    postCustomHosts({ action: 'toggleFile', enabled: !customHosts.localFile.enabled });
+  }
 }
 
 function setCustomHostsMode(mode) {
@@ -846,27 +1031,107 @@ function setCustomHostsMode(mode) {
   if (mode !== customHosts.mode) postCustomHosts({ mode });
 }
 
+function setCustomSchedule(schedule) {
+  if (!customHosts) {
+    customScheduleDraft = schedule;
+    return;
+  }
+  if (schedule !== customHosts.schedule) postCustomHosts({ action: 'setSchedule', schedule });
+}
+
+async function addCustomSource() {
+  const urlInput = q('abc-url-input');
+  const nameInput = q('abc-name-input');
+  const url = urlInput.value.trim();
+  if (!url) return urlInput.focus();
+  noteCustomTarget('abc-url-msg', t('pv.adblock.custom.adding', 'Downloading list…'));
+  const r = await postCustomHosts({
+    action: 'addSource',
+    url,
+    name: nameInput.value.trim(),
+    mode: customHosts ? customHosts.mode : customHostsMode,
+    schedule: customHosts ? customHosts.schedule : customScheduleDraft
+  }, 'abc-url-msg');
+  if (r && r.ok && r.source) {
+    urlInput.value = '';
+    nameInput.value = '';
+    let text = t('pv.adblock.custom.sourceSaved', 'Added {name}: {n} names.', {
+      name: r.source.name || customHostOf(r.source.url),
+      n: r.source.count
+    });
+    if (r.skipped) text += ' ' + t('pv.adblock.custom.leftOut', 'Left out: {n}, as redirects or not host names.', { n: r.skipped });
+    noteCustomTarget('abc-url-msg', text);
+  }
+}
+
+async function refreshAllCustomSources() {
+  const btn = q('abc-refresh-all');
+  if (btn) btn.textContent = t('pv.adblock.custom.updating', 'Updating…');
+  noteCustomHosts(t('pv.adblock.custom.updatingAll', 'Updating online lists…'));
+  const r = await postCustomHosts({ action: 'refreshAll' });
+  if (r && r.ok) {
+    noteCustomHosts(t('pv.adblock.custom.updatedAll', 'Updated {n} online lists.', { n: r.refreshed || 0 }));
+  }
+}
+
+async function addCustomWhitelist() {
+  const input = q('abc-wl-input');
+  const domains = input.value.trim();
+  if (!domains) return input.focus();
+  const r = await postCustomHosts({ action: 'addWhitelist', domains }, 'abc-wl-msg');
+  if (r && r.ok) input.value = '';
+}
+
+async function clearCustomWhitelist() {
+  if (!confirm(t('pv.adblock.custom.clearWhitelistConfirm', 'Remove all allowed domains?'))) return;
+  await postCustomHosts({ action: 'clearWhitelist' });
+}
+
 async function uploadCustomHosts(input) {
   const f = input.files && input.files[0];
   input.value = '';
   if (!f) return;
-  if (f.size > 1000000) return noteCustomHosts(t('pv.adblock.custom.big', 'That file is over 1 MB.'), true);
+  if (f.size > customMaxBytes) {
+    return noteCustomHosts(t('pv.adblock.custom.bigLimit', 'That file is over {mb} MB.', { mb: customMbText(customMaxBytes) }), true);
+  }
   noteCustomHosts(t('pv.adblock.custom.uploading', 'Uploading {file}…', { file: f.name }));
   const mode = customHosts ? customHosts.mode : customHostsMode;
   const r = await postCustomHosts({ mode, text: await f.text(), file: f.name });
-  // What the upload took and left out is said once, until the next action.
-  if (r && r.ok && r.custom) {
-    let text = t('pv.adblock.custom.saved', 'Saved {file}: {n} names.', { file: f.name, n: r.custom.count });
+  if (r && r.ok && r.custom && r.custom.localFile) {
+    let text = t('pv.adblock.custom.saved', 'Saved {file}: {n} names.', { file: f.name, n: r.custom.localFile.count });
     if (r.skipped) text += ' ' + t('pv.adblock.custom.leftOut', 'Left out: {n}, as redirects or not host names.', { n: r.skipped });
     noteCustomHosts(text);
   }
 }
 
-async function clearCustomHosts() {
+async function clearCustomFile() {
   if (!confirm(t('pv.adblock.custom.removeConfirm', 'Delete the hosts file from the TV?'))) return;
-  customHostsMode = 'add';
-  await postCustomHosts({ clear: true });
+  if (!customHosts || (!customHosts.sources.length && !customHosts.whitelistCount)) customHostsMode = 'add';
+  await postCustomHosts({ action: 'clearFile' });
 }
+
+q('abc-sources').addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-act][data-id]');
+  if (!btn || customBusy) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  if (act === 'toggle') {
+    postCustomHosts({ action: 'toggleSource', id, enabled: btn.dataset.on !== '1' });
+  } else if (act === 'refresh') {
+    btn.disabled = true;
+    btn.textContent = t('pv.adblock.custom.updating', 'Updating…');
+    postCustomHosts({ action: 'refreshSource', id }, 'inline');
+  } else if (act === 'remove') {
+    if (!confirm(t('pv.adblock.custom.removeSourceConfirm', 'Remove this online list?'))) return;
+    postCustomHosts({ action: 'removeSource', id });
+  }
+});
+
+q('abc-wl-list').addEventListener('click', ev => {
+  const btn = ev.target.closest('button[data-domain]');
+  if (!btn || customBusy) return;
+  postCustomHosts({ action: 'removeWhitelist', domain: btn.dataset.domain });
+});
 
 async function setAdBlockMode(mode) {
   const full = q('ab-full');

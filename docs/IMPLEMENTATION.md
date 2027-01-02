@@ -1849,28 +1849,35 @@ To prevent this while preserving full platform blocking:
 * An owner's hosts list that names `nextlgsdp.com` or a name under it gets the same wait,
   on either tier.
 
-### The owner's hosts list
+### The owner's hosts lists
 
-`POST /api/adblock/custom` takes `{mode, text}` to upload a list, `{mode}` to
-change how the kept one is used, and `{clear: true}` to remove it, where `mode`
-is `add` or `replace`. It is held to what `/api/control` is (controls allowed,
-JSON, same origin) but takes up to 1 MB, where `/api/control` takes 4 KB.
-`parseCustomHosts` in `privacy.js` keeps the names a hosts file blackholes, or
-a plain list's names, lower-cased and once each, and counts redirects and
-anything that is not a host name as skipped. More than 10,000 names is refused:
-a hosts file is read line by line on every lookup.
+`POST /api/adblock/custom` handles local uploads (`{mode, text, file}`), mode
+and master-switch updates (`{mode}`, `{enabled}`), full clear (`{clear: true}`),
+and `action` calls for online blocklist URLs (`addSource`, `toggleSource`,
+`renameSource`, `removeSource`, `refreshSource`, `refreshAll`, `setSchedule`),
+local file controls (`toggleFile`, `clearFile`), and allowed domains
+(`addWhitelist`, `removeWhitelist`, `clearWhitelist`). It is held to the same
+rules as `/api/control` (controls allowed, JSON, same origin) with a dynamic
+body limit equal to the active per-list limit (`maxBytes`, default 5 MB) plus
+256 KB overhead, returning HTTP 413 when exceeded.
 
-Only the names are saved, in `/var/lib/tvweb/adblock_custom.json`, never the
-table built from them. `adBlockList` puts them together with the tier's names
-from the running version each time the table is written: `add` takes the
-tier's names and then the owner's not already among them, `replace` the
-owner's alone. The table is rewritten at every start (`checkBootAdBlock`), so
-after an update the new version's names are in it without the file being sent
-again. The updater replaces only the files a release ships, so the saved list
-survives it, as `adblock_hosts` does. `/api/privacy` gives `adblock.custom`:
-`mode`, `count`, `updated`, `shared` (names on both lists), `ownCount` (the
-tier's own) and `blocked` (the table's total), for the tier in use, or
-`ads` while the blocker is off.
+`server/lib/adblock-lists.js` parses hosts files, plain domain lists, and
+Adblock domain rules (`||domain^`, `@@||domain^`), skipping cosmetic rules
+before stripping `#`, path/wildcard/other-modifier rules, and IP redirects.
+The combined domain cap (`adblock.maxNames` in `config.json`) defaults to
+50,000 (5 MB/list) and can be set under **Server › Advanced** to 10,000 (1 MB),
+50,000 (5 MB), 100,000 (8 MB), or 150,000 (10 MB).
+
+State is stored as v2 JSON in `/var/lib/tvweb/adblock_custom.json` (legacy v1
+files migrate on read), keeping the local file, up to 12 online sources with
+their cached domain lists and last error, the refresh schedule (`daily` /
+`weekly` / `off`), and up to 500 allowed domains. `adBlockList` merges enabled
+custom sources with the running version's tier list (`add` or `replace`), waits
+for clock sync for SDP hosts, and removes whitelisted domains from both custom
+and built-in lists. Online refreshes run sequentially, keep previously cached
+domains on failure, and skip hosts-table rewrites when unchanged. Backups save
+only online URL metadata (not fetched domain arrays) plus the local file,
+schedule, and whitelist.
 
 ## Entity state must come from the TV, not from the command
 

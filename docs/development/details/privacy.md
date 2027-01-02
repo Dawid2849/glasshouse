@@ -95,11 +95,14 @@ server directly is not blocked.
 
     Google hosts that other services share, such as `www.googleapis.com` and `www.gstatic.com`, stay reachable; a custom list can add them. Scans of the local network have their own [Network device scans](../../dashboard/advanced.md#devices-and-connectivity) switch.
 
-    Under **Custom ad blocking** at the bottom of the Privacy tab, a custom hosts file or plain domain list can be uploaded from the browser:
+    Under **Custom ad blocking** at the bottom of the Privacy tab, a local hosts file, online blocklist URLs, and allowed domains can be configured:
 
-    * **Supported format:** Standard hosts lines (`0.0.0.0`, `127.0.0.1`, `::`, or `::1` followed by a hostname) or one bare domain per line (up to 10,000 domains and 1 MB; lines redirecting to other IPs are skipped).
-    * **Combine or replace:** Choose **Your file and Glasshouse's list** to merge the custom list with the active tier, or **Only your file** to block strictly the uploaded domains.
-    * **Quick troubleshooting:** Toggle **Block its names** off to test whether a custom domain is breaking an app without deleting the uploaded file.
+    * **Supported formats:** Standard hosts lines (`0.0.0.0`, `127.0.0.1`, `::`, or `::1` followed by a hostname), one bare domain per line, and Adblock domain rules (`||domain^`, optional `$important`/`$all`/`$document`/`$doc`). `@@||domain^` exempts a domain within that file. Comments (`!`, `#`, `[Adblock...]`), cosmetic rules (`##`, `#@#`, `#?#`), path/wildcard/other-modifier rules, and IP redirects are skipped.
+    * **Online lists & auto-update:** Up to 12 `http://` or `https://` URLs without credentials or loopback hosts. Scheduled updates run **Daily** (default), **Weekly**, or **Off** while the ad blocker is active and the clock is set (2026 or later), and re-check after TV wake. A failed refresh keeps the previously cached domains and shows an inline error on that source.
+    * **Limits:** Configurable under **Server › Advanced › Ad blocker** (`adblock.maxNames` in `config.json`): 10,000 (1 MB/list), 50,000 (5 MB/list, default), 100,000 (8 MB/list), or 150,000 (10 MB/list). Lowering the limit caps the merged output and warns without deleting saved sources.
+    * **Combine or replace:** Choose **Your lists and Glasshouse's list** to merge custom lists with the active tier, or **Only your lists** to block strictly your custom domains. Each online source and the local file can be toggled on or off independently.
+    * **Allowed domains (whitelist):** Up to 500 domains exempted from both custom lists and Glasshouse's built-in tier list (update blocking stays separate).
+    * **Quick troubleshooting:** Toggle **Use custom rules** off to test whether custom lists or allowed domains are affecting an app without deleting them.
 
 ## Full tab view
 

@@ -241,6 +241,25 @@ step('a TV without a setting leaves it out of its backup', function (done) {
   });
 });
 
+step('the backup restores online ad blocklists, whitelist and schedule alongside the local file', function (done) {
+  var part = parts.PARTS.filter(function (p) { return p.id === 'adBlockList'; })[0];
+  var v = {
+    mode: 'add',
+    enabled: true,
+    schedule: 'weekly',
+    names: ['local.example.com'],
+    file: 'local.txt',
+    fileEnabled: true,
+    sources: [{ url: 'https://example.com/list.txt', name: 'Example', enabled: true }],
+    whitelist: ['allow.example.com']
+  };
+  assert.strictEqual(part.valid(v), true);
+  assert.strictEqual(part.valid({ mode: 'add', enabled: true, names: [], sources: [{ url: 'http://127.0.0.1/x' }] }), false);
+  assert.strictEqual(part.valid({ mode: 'add', enabled: true, names: [], whitelist: ['not a domain'] }), false);
+  assert.strictEqual(part.valid({ mode: 'add', enabled: true, names: [], schedule: 'hourly' }), false);
+  done();
+});
+
 step('a restore sets each through its control, only where this TV has it', function (done) {
   // A B8 (webOS 4.4): no LG logo setting or Always-on, ACR off, other services and keys.
   var tv = fakeTv({

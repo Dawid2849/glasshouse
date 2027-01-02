@@ -30,6 +30,7 @@ var screentime = require('./screentime');
 var idlePowerOff = require('./idlepoweroff');
 var autoUpdate = require('./autoupdate');
 var browsers = require('./browsers');
+var adblockLists = require('./adblock-lists');
 
 var msg = require('./say').msg;
 
@@ -67,7 +68,8 @@ var GLASSHOUSE = {
   idlePowerOff: idlePowerOff.VALID,
   prometheus: { enabled: isBool },
   update: { check: isBool, askOnTv: isBool, auto: isBool, autoDelayDays: autoUpdate.isDelayDays },
-  screenshots: { maxMiB: function (v) { return typeof v === 'number' && v > 0 && isFinite(v * 1024 * 1024); } }
+  screenshots: { maxMiB: function (v) { return typeof v === 'number' && v > 0 && isFinite(v * 1024 * 1024); } },
+  adblock: { maxNames: adblockLists.isMaxNames }
 };
 
 /** @type {typeof import('./lgsettings')} */
